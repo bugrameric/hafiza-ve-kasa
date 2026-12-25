@@ -1,0 +1,9 @@
+{
+  "name": "hatira",
+  "version": "0.1.0",
+  "description": "Yazdığınız mesajları bu bilgisayarda biriktirir; ajan sonra okuyup hafızaya alınacakları size önerir.",
+  "author": {
+    "name": "bugrameric"
+  },
+  "license": "MIT"
+}

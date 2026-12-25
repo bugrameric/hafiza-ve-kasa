@@ -1,0 +1,29 @@
+{
+  "name": "hafiza-ve-kasa",
+  "description": "Ajanın neyi neden yaptığını unutmamasını sağlayan ve Obsidian kasanızı koruyan araçlar.",
+  "owner": {
+    "name": "bugrameric"
+  },
+  "plugins": [
+    {
+      "name": "sistem-hafizasi",
+      "source": "./sistem-hafizasi",
+      "description": "Kurduğunuz sistemlerin neden öyle kurulduğunu kartlarda tutar, sistem değişince ajana kartı güncelletir."
+    },
+    {
+      "name": "kasa-korumasi",
+      "source": "./kasa-korumasi",
+      "description": "Ajanın Obsidian kasanıza program, arşiv ve benzeri dosya koymasını engeller."
+    },
+    {
+      "name": "eksik-bilgi",
+      "source": "./eksik-bilgi",
+      "description": "Ajanın notlarınızda arayıp bulamadığı soruları biriktirir; hangi notun eksik olduğunu görürsünüz."
+    },
+    {
+      "name": "hatira",
+      "source": "./hatira",
+      "description": "Yazdığınız mesajları bu bilgisayarda biriktirir; ajan sonra okuyup hafızaya alınacakları size önerir."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "eksik-bilgi",
+  "version": "0.1.0",
+  "description": "Ajanın notlarınızda arayıp bulamadığı soruları biriktirir; hangi notun eksik olduğunu görürsünüz.",
+  "author": {
+    "name": "bugrameric"
+  },
+  "license": "MIT"
+}

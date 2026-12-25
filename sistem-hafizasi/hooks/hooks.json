@@ -1,0 +1,21 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python",
+            "args": [
+              "-I",
+              "${CLAUDE_PLUGIN_ROOT}/sistem_hafizasi.py",
+              "--app",
+              "claude-code"
+            ],
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

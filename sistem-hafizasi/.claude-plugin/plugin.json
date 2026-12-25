@@ -1,0 +1,9 @@
+{
+  "name": "sistem-hafizasi",
+  "version": "0.1.0",
+  "description": "Kurduğunuz sistemlerin neden öyle kurulduğunu kartlarda tutar, sistem değişince ajana kartı güncelletir.",
+  "author": {
+    "name": "bugrameric"
+  },
+  "license": "MIT"
+}

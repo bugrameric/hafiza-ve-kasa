@@ -1,0 +1,21 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Grep|Glob|Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python",
+            "args": [
+              "-I",
+              "${CLAUDE_PLUGIN_ROOT}/eksik_bilgi.py",
+              "kanca"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "kasa-korumasi",
+  "version": "0.1.0",
+  "description": "Ajanın Obsidian kasanıza program, arşiv ve benzeri dosya koymasını engeller.",
+  "author": {
+    "name": "bugrameric"
+  },
+  "license": "MIT"
+}
