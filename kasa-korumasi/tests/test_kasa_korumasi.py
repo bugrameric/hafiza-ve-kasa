@@ -67,6 +67,18 @@ class Koruma(unittest.TestCase):
                       "bash <<E\ngit clone x\nE", "Start-Process winget install", "pandoc a.md -o a.docx", "cmd /c git clone x"):
             self.assertIsNotNone(kk.command_problem(komut), komut)
 
+    def test_powershell_yazimi(self):
+        for komut in ('Copy-Item a "$x\\" -Force\nInvoke-WebRequest "https://x"', "Copy-Item a \"b\\\"; & 'C:\\P F\\soffice.exe' --convert-to pdf",
+                      "# zip'ler\nCompress-Archive a b.zip", '$ff = "C:\\a b\\ffmpeg.exe"; & $ff -i a', "$o += yt-dlp x", "$r[$i]=curl.exe https://x",
+                      "@'\nrequests.get('x')\n'@ | python -"):
+            self.assertIsNotNone(kk.command_problem(komut, True), komut)
+        for komut in ('Write-Output "a `"zip`" b"', "Set-Content a.md @'\nrequests.get('x')\n'@", '$ad = "C:\\notlar\\ffmpeg.md"', "'it''s; zip'"):
+            self.assertIsNone(kk.command_problem(komut, True), komut)
+        self.assertEqual(self.karar("PowerShell", {"command": 'cp a "b\\"\ngit clone "x"'}, icerde=True), "deny")
+        self.assertEqual(self.karar("shell", {"command": 'cp a "b\\"\ngit clone "x"'}, icerde=True, host="codex"), "deny")
+        self.assertIsNotNone(kk.command_problem('F="/c/a b/ffmpeg.exe" && "$F" -i a'))
+        self.assertIsNotNone(kk.command_problem("cat <<'E' | python -\nrequests.get('x')\nE"))
+
     def test_gundelik_komutlar_gecer(self):
         for komut in ("git status", "echo curl https://x", "ls", "git log --grep clone", 'git log --grep="zip"', 'git log --grep="git clone"',
                       'rg -c "pandoc" .', 'grep -c "zip" not.md', 'rg "(zip|tar)" .', 'git commit -m "ek (pandoc)"', 'rg "requests.get(" .',

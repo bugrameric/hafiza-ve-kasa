@@ -59,7 +59,7 @@ W = r"(?<![\w-])"  # sözcük başı (tire dahil, -OutFile gibi bayraklar karı�
 # Komut başı: satır başı, | ; & ( { sonrası, "$x =" sonrası, ya da sudo/call/start/bash -c sonrası; isteğe bağlı tam yol
 # ("C:\\...\\git.exe" clone) ve tırnak. Böylece "echo curl https://..." gibi metin geçen komutlar engellenmez.
 KABUK = r"(?:bash|sh|zsh|pwsh|powershell|cmd)(?:\.exe)?[\"']?(?:\s+[-/]\w+(?:\s+\w+)?)*?\s+(?:-command|-c|/c|/k|-lc)"
-CS = (r"(?:^\s*|[|;&({]\s*|\$[\w:.]+\s*=\s*(?![\"'\s])|(?:^|\s)(?:sudo|call|start|exec|start-process(?:\s+-filepath)?|" + KABUK + r")\s+[\"']?)"
+CS = (r"(?:^\s*|[|;&({]\s*|\$[\w:.$\[\]]+\s*\+?=\s*(?![\"'\s])|(?:^|\s)(?:sudo|call|start|exec|start-process(?:\s+-filepath)?|" + KABUK + r")\s+[\"']?)"
       r"(?:\"[^\"\n]*[\\/]|'[^'\n]*[\\/]|[^\s|;&\"']*[\\/]|[\"'])?")
 END = r"(?:\.exe|\.cmd)?[\"']?(?![\w-])"
 SEG = r"(?:\s+[^|;&\n]*?)?\s+"  # aynı komut parçasında araya giren her şey
@@ -99,6 +99,9 @@ COMMAND_PATTERNS = [
     # dosya dönüştürme / medya işleme
     (CS + r"(pandoc|ffmpeg|ffprobe|magick|docx2pdf|pdftotext|pdftoppm|wkhtmltopdf)" + END, "dosya dönüştürme"),
     (CS + r"(soffice|libreoffice)" + END + r".*--convert-to", "dosya dönüştürme"),
+    # aracın yolunu değişkene koyup sonra çalıştırma: $ff = "C:\\...\\ffmpeg.exe"; & $ff ...
+    (r"=\s*[\"'][^\"'\n]*[\\/](?:ffmpeg|ffprobe|pandoc|magick|pdftotext|pdftoppm|wkhtmltopdf|soffice|yt-dlp|aria2c)(?:\.exe|\.com)?[\"']",
+     "indirme ya da dönüştürme aracı"),
     (r"\.downloadfile\s*\(", "betik içinden indirme"),
 ]
 # Yalnız çalıştırılan kod metninde aranır (python -c "...", node -e "...", python <<EOF); not metninde geçmesi sorun değildir
@@ -108,6 +111,9 @@ KOD_BASI = re.compile(YORUMCU + r"\s+(?:-c|-e|--eval)\s*$", re.IGNORECASE)
 KOD_BASI_YERINDE = re.compile(YORUMCU + r"\s*$", re.IGNORECASE)
 KABUK_BASI = re.compile(r"(?<![\w-])(?:" + KABUK + r"|eval|iex|invoke-expression)\s*$", re.IGNORECASE)
 YERINDE_METIN = re.compile(r"<<-?\s*([\"']?)(\w+)\1([^\n]*)\n(.*?)(?:\n[ \t]*\2(?=\s|$)|\Z)|@([\"'])[ \t]*\n(.*?)\n\5@", re.DOTALL)
+BORU_YORUMCU = re.compile(r"\s*\|\s*(?:&\s*)?[\"']?(?:[^\s|;&\"']*[\\/])?" + YORUMCU.replace("(?<![\\w.-])", ""), re.IGNORECASE)
+YORUM_SATIRI = re.compile(r"^[ \t]*#.*$", re.MULTILINE)  # "# zip'ler" gibi tek kesme işareti tırnak sanılmasın
+TIRNAK_PS = re.compile(r"\"((?:[^\"`]|`.|\"\")*)\"|'((?:[^']|'')*)'", re.DOTALL)  # PowerShell'de ters bölü kaçış değildir
 TIRNAK = re.compile(r"\"((?:[^\"\\]|\\.|\"\")*)\"|'([^']*)'", re.DOTALL)
 
 # Kullanıcıya sorulacak (engellenmez, onay istenir) komutlar: kasa oturumundan yazma izinli işçi
@@ -210,7 +216,7 @@ def file_problem(path, resolved=False):
     return f"kasaya not dışı dosya ({ext or 'uzantısız'}): {rel}"
 
 
-def ayir(command, derinlik=0):
+def ayir(command, ps=False, derinlik=0):
     """(komutlar, çalıştırılan kod metinleri). Komutlarda tırnak içi ve yerinde metin tek sözcüğe iner; böylece aranan ya da
     nota yazılan bir söz komut sanılmaz. bash -c "...", eval "..." ve "$(...)" içindeki komutlar ayrıca eklenir."""
     komutlar, kodlar = [], []
@@ -219,7 +225,7 @@ def ayir(command, derinlik=0):
         if derinlik < 3:
             alt = [metin] if KABUK_BASI.search(once) else re.findall(r"\$\(([^()]*)\)", metin) if cift else []
             for a in alt:
-                k, m = ayir(a, derinlik + 1)
+                k, m = ayir(a, ps, derinlik + 1)
                 komutlar.extend(k)
                 kodlar.extend(m)
         if kod.search(once):
@@ -229,8 +235,12 @@ def ayir(command, derinlik=0):
         once = command[command.rfind("\n", 0, m.start()) + 1:m.start()]
         if m[2]:
             ic(m[4], once + (" -c" if re.search(r"(?:bash|sh|zsh)\s*$", once) else ""), not m[1], KOD_BASI_YERINDE)
+            if BORU_YORUMCU.match(m[3]):
+                kodlar.append(m[4])
             return m[3]
         ic(m[6], once, m[5] == '"')
+        if BORU_YORUMCU.match(command, m.end()):
+            kodlar.append(m[6])
         return "'_'"
 
     def tirnak(m):
@@ -238,12 +248,18 @@ def ayir(command, derinlik=0):
         ic(metin, m.string[max(0, m.start() - 200):m.start()], m[1] is not None)
         return m[0][0] + re.sub(r"[|;&(){}=\s\"']", "_", metin) + m[0][0]
 
-    return [TIRNAK.sub(tirnak, YERINDE_METIN.sub(yerinde, command)), *komutlar], kodlar
+    govde = YORUM_SATIRI.sub("", YERINDE_METIN.sub(yerinde, command))
+    return [(TIRNAK_PS if ps else TIRNAK).sub(tirnak, govde), *komutlar], kodlar
 
 
-def worker_problem(command, payload):
+def okumalar(payload, host="claude"):
+    """Tırnak kuralı kabuğa göre değişir; hangi kabuk olduğu bilinmiyorsa iki okuma da denenir."""
+    return (False, True) if host == "codex" else (payload.get("tool_name") == "PowerShell",)
+
+
+def worker_problem(command, payload, ps=False):
     """Kasa oturumunda kasada yazma izniyle işçi (codex exec / agy) ya da kasa içine worktree."""
-    komutlar = ayir(command)[0]
+    komutlar = ayir(command, ps)[0]
     if any(map(WORKTREE_RE.search, komutlar)):
         return "kasa içinde git worktree açılıyor"
     if not any(map(WORKER_RE.search, komutlar)):
@@ -259,8 +275,8 @@ def worker_problem(command, payload):
     return "kasada yazma izniyle işçi başlatılıyor (codex exec / agy); işçide bu koruma çalışmayabilir"
 
 
-def command_problem(command):
-    komutlar, kodlar = ayir(command)
+def command_problem(command, ps=False):
+    komutlar, kodlar = ayir(command, ps)
     for pattern, label in COMMAND_PATTERNS:
         if any(re.search(pattern, k, re.MULTILINE | re.IGNORECASE) for k in komutlar):
             return label
@@ -452,11 +468,11 @@ def main(argv):
         if not zone_session:
             return 0
         command = as_text(args.get("command") or args.get("cmd"))
-        problem = command_problem(command)
+        problem = next(filter(None, (command_problem(command, ps) for ps in okumalar(payload, host))), None)
         if problem:
             return deny(problem)
         if host != "codex":
-            question = worker_problem(command, payload)
+            question = worker_problem(command, payload, *okumalar(payload))
             if question:
                 return ask(question)
         return 0
