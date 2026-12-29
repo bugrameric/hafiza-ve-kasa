@@ -1,0 +1,56 @@
+{
+ "sorular": [
+  {
+   "soru": "bisikletimden ses geliyordu ne yapmıştık",
+   "dogru": [
+    "bisiklet-zinciri-bakimi.md"
+   ]
+  },
+  {
+   "soru": "internetim sürekli gidiyor",
+   "dogru": [
+    "modem-kanal-ayari.md"
+   ]
+  },
+  {
+   "soru": "petekler neden ısınmıyordu",
+   "dogru": [
+    "kombi-basinci.md"
+   ]
+  },
+  {
+   "soru": "yoğurdu mayalarken süt kaç derece olmalı",
+   "dogru": [
+    "yogurt-mayalama.md"
+   ]
+  },
+  {
+   "soru": "pasaportumu yenilerken yanımda ne götüreceğim",
+   "dogru": [
+    "pasaport-yenileme.md"
+   ]
+  },
+  {
+   "soru": "çiçeğim soldu",
+   "dogru": [
+    "orkide-bakimi.md"
+   ]
+  },
+  {
+   "soru": "fotoğraflarımı nereye kopyalıyordum",
+   "dogru": [
+    "yedekleme-duzeni.md"
+   ]
+  },
+  {
+   "soru": "lastikleri hangi ay değiştiriyorduk",
+   "dogru": [
+    "araba-lastik.md"
+   ]
+  }
+ ],
+ "tuzaklar": [
+  "denizaltı ehliyeti sınavı",
+  "gitar akordu nasıl yapılır"
+ ]
+}

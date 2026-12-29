@@ -2,11 +2,12 @@
 
 [Türkçe](README.md) · **English**
 
-**Small tools that help your agent remember why things were done, and protect your Obsidian vault.** Each tool installs on its own; take only what you want. Skills are in English, messages from the tools are in Turkish.
+**Small tools that help your agent remember why things were done, search your notes, and protect your Obsidian vault.** Each tool installs on its own; take only what you want. Skills are in English, messages from the tools are in Turkish.
 
 | Tool | What it does |
 | --- | --- |
 | [Sistem Hafızası](sistem-hafizasi) (System Memory) | Keeps a card on why each system you built is the way it is, and has the agent update it when the system changes |
+| [Not Bul](notbul) (Find a Note) | Searches your notes with everyday Turkish questions and measures how well that search works |
 | [Kasa Koruması](kasa-korumasi) (Vault Guard) | Stops the agent from putting programs, archives and similar files into your Obsidian vault |
 | [Eksik Bilgi](eksik-bilgi) (Missing Notes) | Collects the questions the agent looked for in your notes and could not find |
 | [Hatıra](hatira) (Keepsake) | Collects your own messages so the agent can later propose what is worth remembering |
@@ -21,6 +22,7 @@ claude plugin install sistem-hafizasi@hafiza-ve-kasa
 claude plugin install kasa-korumasi@hafiza-ve-kasa
 claude plugin install eksik-bilgi@hafiza-ve-kasa
 claude plugin install hatira@hafiza-ve-kasa
+claude plugin install notbul@hafiza-ve-kasa
 ```
 
 Needs Python 3.11 or later, reachable as `python`, and no extra packages. The tools do nothing until you ask your agent to set them
@@ -31,6 +33,16 @@ up. None of the scripts make network or model calls.
 Each system gets a card: what it does, why it was built this way, what was tried and dropped, what to watch out for. If the agent
 changes a registered file and tries to finish without updating the card, the hook stops it once and asks. When a skill file changes,
 it also asks the agent to clear out sentences that are no longer true. Cards live in `~/.sistem-hafizasi`.
+
+## Not Bul
+
+Finds a note when you no longer remember the words you used in it. It compares the first five letters of each word, which suits
+Turkish suffixes, scores long notes in parts, and also reads a `Böyle de sorulur:` ("also asked as") line at the end of a note.
+`karne.py` runs your own questions and tells you how often the right note is among the first five results.
+
+- It matches words, not meaning. Measured on one person's 428 notes; the numbers are in the Turkish README.
+- Notes marked private and folders with sensitive names are skipped. An agent that can open files can still read them.
+- It keeps shortened words of your notes in a local cache; `--onbelleksiz` turns that off.
 
 ## Kasa Koruması
 

@@ -1,0 +1,9 @@
+{
+  "name": "notbul",
+  "version": "0.1.0",
+  "description": "Notlarınızda günlük Türkçe soruyla arama yapar, yanındaki karneyle aramanın ne kadar iyi çalıştığını ölçer.",
+  "author": {
+    "name": "bugrameric"
+  },
+  "license": "MIT"
+}

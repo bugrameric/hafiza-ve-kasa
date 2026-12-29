@@ -24,6 +24,11 @@
       "name": "hatira",
       "source": "./hatira",
       "description": "Yazdığınız mesajları bu bilgisayarda biriktirir; ajan sonra okuyup hafızaya alınacakları size önerir."
+    },
+    {
+      "name": "notbul",
+      "source": "./notbul",
+      "description": "Notlarınızda günlük Türkçe soruyla arama yapar, yanındaki karneyle aramanın ne kadar iyi çalıştığını ölçer."
     }
   ]
 }
